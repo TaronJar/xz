@@ -123,7 +123,8 @@ async function loadCatalogPage(reset){
  if(reset){grid.replaceChildren();catalogState.page=1;}
  const section=catalogState.section,genre=catalogState.genre,sort=catalogState.sort,page=catalogState.page;
  try{
-  const base={page,sort_by:sort};
+  const tvSort=sort==="primary_release_date.desc"?"first_air_date.desc":sort==="title.asc"?"name.asc":sort;
+  const base={page,sort_by:section==="series"?tvSort:sort};
   if(genre!=="all")base.with_genres=genre;
   if(section==="animation")base.with_genres=genre==="all"?"16":genre+",16";
   const result=section==="series"?await discoverSeries(base):await discoverMovies(base);
