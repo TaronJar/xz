@@ -196,13 +196,40 @@ function showFavoritesSection(label="Избранное") {
  });
  content.append(grid);
 }
+function showSettingsSection(label="Настройки") {
+ ++loadSequence;headerTitle.textContent=label;
+ document.querySelectorAll("[data-section]").forEach(item=>{const selected=item.dataset.section==="settings";item.classList.toggle("is-selected",selected);item.setAttribute("aria-current",selected?"page":"false");});
+ content.replaceChildren();
+ const intro=document.createElement("div");intro.className="catalog-intro";
+ const p=document.createElement("p");p.textContent="Настройте поведение интерфейса и управляйте локальными данными.";intro.append(p);content.append(intro);
+ const card=document.createElement("section");card.className="settings-card";
+ const motionRow=document.createElement("div");motionRow.className="settings-row";
+ const copy=document.createElement("div");copy.className="settings-row__copy";
+ const title=document.createElement("h2");title.textContent="Уменьшить анимации";
+ const desc=document.createElement("p");desc.textContent="Отключает декоративные переходы и движения интерфейса.";
+ copy.append(title,desc);
+ const motion=document.createElement("button");motion.type="button";motion.className="settings-toggle";motion.setAttribute("role","switch");motion.setAttribute("aria-label","Уменьшить анимации");
+ const updateMotion=()=>{const on=localStorage.getItem("xz-reduced-motion")==="true";document.body.classList.toggle("motion-reduced",on);motion.classList.toggle("is-on",on);motion.setAttribute("aria-checked",String(on));motion.textContent=on?"Включено":"Выключено";};
+ updateMotion();motion.addEventListener("click",()=>{localStorage.setItem("xz-reduced-motion",String(localStorage.getItem("xz-reduced-motion")!=="true"));updateMotion();});
+ motionRow.append(copy,motion);card.append(motionRow);
+ const favoritesRow=document.createElement("div");favoritesRow.className="settings-row";
+ const favCopy=document.createElement("div");favCopy.className="settings-row__copy";
+ const favTitle=document.createElement("h2");favTitle.textContent="Избранное";
+ const favDesc=document.createElement("p");favDesc.textContent=`Сейчас сохранено ${favorites().length} элементов. Данные хранятся в этом браузере.`;
+ favCopy.append(favTitle,favDesc);
+ const clear=document.createElement("button");clear.type="button";clear.className="settings-danger";clear.textContent="Очистить";
+ clear.disabled=!favorites().length;clear.addEventListener("click",()=>{if(!favorites().length)return;if(!confirm("Удалить все элементы из избранного?"))return;localStorage.removeItem("xz-favorites");showSettingsSection(label);});
+ favoritesRow.append(favCopy,clear);card.append(favoritesRow);
+ const about=document.createElement("div");about.className="settings-about";about.innerHTML="<span>XZ Media</span><span>Каталог и поиск через TMDB</span>";card.append(about);
+ content.append(card);
+}
 function showSimpleSection(section,label) {
  ++loadSequence; headerTitle.textContent=label;
  document.querySelectorAll("[data-section]").forEach(item=>{const selected=item.dataset.section===section;item.classList.toggle("is-selected",selected);item.setAttribute("aria-current",selected?"page":"false");});
  content.innerHTML="";
  const notice=document.createElement("div"); notice.className="section-notice"; notice.textContent=section==="settings"?"Настройки появятся в следующем обновлении.":"Раздел пока не реализован."; content.append(notice);
 }
-window.addEventListener("xz:section",event=>{const {section,label}=event.detail;if(section==="home")loadHome();else if(["movies","series","animation"].includes(section))showCatalogSection(section,label);else if(section==="favorites")showFavoritesSection(label);else showSimpleSection(section,label);});
+window.addEventListener("xz:section",event=>{const {section,label}=event.detail;if(section==="home")loadHome();else if(["movies","series","animation"].includes(section))showCatalogSection(section,label);else if(section==="favorites")showFavoritesSection(label);else if(section==="settings")showSettingsSection(label);else showSimpleSection(section,label);});
 loadHome();
 
 let searchSequence=0;
