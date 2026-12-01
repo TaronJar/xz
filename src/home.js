@@ -143,13 +143,33 @@ async function showCatalogSection(section,label){
  ++loadSequence;catalogState={section,label,genre:"all",sort:"popularity.desc",page:1,loading:false};
  content.replaceChildren();const intro=document.createElement("div");intro.className="catalog-intro";const p=document.createElement("p");p.textContent="Каталог TMDB · выберите жанр или порядок сортировки.";intro.append(p);content.append(intro,catalogControls());catalogGrid();catalogMoreButton();await loadCatalogPage(true);
 }
+function showFavoritesSection(label="Избранное") {
+ ++loadSequence; headerTitle.textContent=label;
+ document.querySelectorAll("[data-section]").forEach(item=>{const selected=item.dataset.section==="favorites";item.classList.toggle("is-selected",selected);item.setAttribute("aria-current",selected?"page":"false");});
+ content.replaceChildren();
+ const list=favorites();
+ const intro=document.createElement("div");intro.className="catalog-intro";
+ const p=document.createElement("p");p.textContent=list.length? `Сохранено: ${list.length} · Ваш личный список`:"Ваш список сохранённых фильмов и сериалов.";
+ intro.append(p);content.append(intro);
+ if(!list.length){const empty=document.createElement("section");empty.className="favorites-empty";empty.innerHTML='<div class="favorites-empty__icon">♡</div><h2>Здесь пока пусто</h2><p>Добавляйте фильмы и сериалы сердечком, чтобы собрать свою коллекцию.</p><button type="button" class="favorites-empty__button">Перейти на главную</button>';empty.querySelector("button").addEventListener("click",()=>loadHome());content.append(empty);return;}
+ const grid=document.createElement("div");grid.className="catalog-grid favorites-grid";
+ list.slice().reverse().forEach(saved=>{
+  const item={id:saved.id,title:saved.title,name:saved.title,poster_path:saved.poster};
+  const kind=saved.kind||"movie",wrap=document.createElement("div");wrap.className="favorite-item";
+  wrap.append(card(item,kind));
+  const remove=document.createElement("button");remove.type="button";remove.className="favorite-item__remove";remove.textContent="Удалить из избранного";remove.setAttribute("aria-label",`Удалить ${saved.title} из избранного`);
+  remove.addEventListener("click",()=>{toggleFavorite(item,kind);showFavoritesSection(label);});
+  wrap.append(remove);grid.append(wrap);
+ });
+ content.append(grid);
+}
 function showSimpleSection(section,label) {
  ++loadSequence; headerTitle.textContent=label;
  document.querySelectorAll("[data-section]").forEach(item=>{const selected=item.dataset.section===section;item.classList.toggle("is-selected",selected);item.setAttribute("aria-current",selected?"page":"false");});
  content.innerHTML="";
  const notice=document.createElement("div"); notice.className="section-notice"; notice.textContent=section==="settings"?"Настройки появятся в следующем обновлении.":"Раздел пока не реализован."; content.append(notice);
 }
-window.addEventListener("xz:section",event=>{const {section,label}=event.detail;if(section==="home")loadHome();else if(["movies","series","animation"].includes(section))showCatalogSection(section,label);else showSimpleSection(section,label);});
+window.addEventListener("xz:section",event=>{const {section,label}=event.detail;if(section==="home")loadHome();else if(["movies","series","animation"].includes(section))showCatalogSection(section,label);else if(section==="favorites")showFavoritesSection(label);else showSimpleSection(section,label);});
 loadHome();
 
 let searchSequence=0;
