@@ -243,3 +243,24 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 }
 .head__search input:hover { border-color: rgba(255,255,255,.34); }
 .head__search input:focus { background: #242628; border-color: rgba(255,255,255,.58); }
+
+
+/* Card polish: cinematic hover preview and stronger metadata hierarchy */
+.media-card { transition: transform 180ms ease, opacity 180ms ease; }
+.media-card:hover, .media-card:focus-visible { transform: translateY(-4px); }
+.media-card__poster { position: relative; isolation: isolate; transition: transform 220ms ease, filter 220ms ease; }
+.media-card:hover .media-card__poster, .media-card:focus-visible .media-card__poster { transform: scale(1.025); filter: brightness(1.06); }
+.media-card__score { position: absolute; z-index: 2; top: 10px; left: 10px; padding: 5px 8px; border-radius: 7px; background: rgba(10,11,12,.78); backdrop-filter: blur(10px); color: #f6d47a; font-size: 12px; font-weight: 600; }
+.media-card__overlay { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 9px; padding: 15px 12px 12px; background: linear-gradient(180deg,rgba(8,9,10,.04) 15%,rgba(8,9,10,.2) 32%,rgba(8,9,10,.94) 100%); opacity: 0; transition: opacity 180ms ease; text-align: left; }
+.media-card:hover .media-card__overlay, .media-card:focus-visible .media-card__overlay { opacity: 1; }
+.media-card__overlay-title { font-size: 14px; line-height: 1.25; font-weight: 600; }
+.media-card__overview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; color: rgba(255,255,255,.78); font-size: 11px; line-height: 1.45; font-weight: 400; }
+.media-card__quick-action { align-self: flex-start; margin-top: 2px; padding: 6px 9px; border-radius: 7px; background: rgba(255,255,255,.13); color: rgba(255,255,255,.94); font-size: 11px; font-weight: 500; }
+.media-card__title { transition: color 160ms ease; }
+.media-card:hover .media-card__title, .media-card:focus-visible .media-card__title { color: rgba(255,255,255,.95); }
+.detail-overlay { animation: xz-detail-fade 220ms ease both; }
+.detail-panel { animation: xz-detail-rise 300ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes xz-detail-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes xz-detail-rise { from { transform: translateY(16px) scale(.99); } to { transform: translateY(0) scale(1); } }
+@media (max-width: 700px) { .media-card__overlay { display: none; } .media-card:hover, .media-card:focus-visible { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .media-card, .media-card__poster, .media-card__overlay, .detail-overlay, .detail-panel { animation: none !important; transition: none !important; transform: none !important; } }

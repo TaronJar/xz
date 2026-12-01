@@ -9,6 +9,12 @@ function card(item, kind) {
  const element = document.createElement("button"); element.className = "media-card"; element.type = "button"; element.setAttribute("aria-label", titleOf(item));
  const poster = document.createElement("div"); poster.className = "media-card__poster";
  if (item.poster_path) { poster.style.backgroundImage = `url("${posterUrl(item.poster_path)}")`; poster.classList.add("has-image"); } else poster.textContent = "XZ";
+ const score = document.createElement("span"); score.className = "media-card__score"; score.textContent = item.vote_average ? `★ ${Number(item.vote_average).toFixed(1)}` : "";
+ const overlay = document.createElement("div"); overlay.className = "media-card__overlay";
+ const overlayTitle = document.createElement("span"); overlayTitle.className = "media-card__overlay-title"; overlayTitle.textContent = titleOf(item);
+ const synopsis = document.createElement("span"); synopsis.className = "media-card__overview"; synopsis.textContent = item.overview || "Описание пока недоступно.";
+ const action = document.createElement("span"); action.className = "media-card__quick-action"; action.textContent = "Подробнее";
+ overlay.append(overlayTitle,synopsis,action); poster.append(score,overlay);
  const title = document.createElement("div"); title.className = "media-card__title"; title.textContent = titleOf(item);
  const year = document.createElement("div"); year.className = "media-card__year"; year.textContent = yearOf(item);
  element.append(poster,title,year); element.dataset.kind = kind; element.dataset.id = item.id;
