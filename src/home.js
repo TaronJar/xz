@@ -101,26 +101,46 @@ document.addEventListener("keydown",e=>{
  else {const rows=[...content.querySelectorAll(".content-row")], r=rows.indexOf(rowEl), target=rows[r+(e.key==="ArrowUp"?-1:1)]; if(target){const next=[...target.querySelectorAll(".media-card")]; if(next.length) next[Math.min(index,next.length-1)].focus();}}
  });
 document.addEventListener("focusin",e=>{if(e.target.classList?.contains("media-card")) e.target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});});
-async function showCatalogSection(section,label) {
+const catalogGenres=[["all","Все жанры"],["28","Боевик"],["12","Приключения"],["16","Анимация"],["35","Комедия"],["80","Криминал"],["18","Драма"],["14","Фэнтези"],["27","Ужасы"],["10749","Мелодрама"],["9648","Детектив"],["878","Фантастика"],["53","Триллер"],["10765","Фантастика / фэнтези (сериалы)"]];
+let catalogState={section:"",label:"",genre:"all",sort:"popularity.desc",page:1,loading:false};
+function catalogControls(){
+ const controls=document.createElement("div");controls.className="catalog-controls";
+ const genreLabel=document.createElement("label");genreLabel.textContent="Жанр";
+ const genre=document.createElement("select");genre.className="catalog-control";genre.setAttribute("aria-label","Фильтр жанра");
+ catalogGenres.forEach(([id,name])=>{const opt=document.createElement("option");opt.value=id;opt.textContent=name;genre.append(opt);});genre.value=catalogState.genre;
+ const sortLabel=document.createElement("label");sortLabel.textContent="Сортировка";
+ const sort=document.createElement("select");sort.className="catalog-control";sort.setAttribute("aria-label","Сортировка каталога");
+ [["popularity.desc","Популярные"],["vote_average.desc","По рейтингу"],["primary_release_date.desc","Сначала новые"],["title.asc","По названию"]].forEach(([value,name])=>{const option=document.createElement("option");option.value=value;option.textContent=name;sort.append(option);});sort.value=catalogState.sort;
+ genreLabel.append(genre);sortLabel.append(sort);controls.append(genreLabel,sortLabel);
+ genre.addEventListener("change",()=>{catalogState.genre=genre.value;catalogState.page=1;loadCatalogPage(true);});
+ sort.addEventListener("change",()=>{catalogState.sort=sort.value;catalogState.page=1;loadCatalogPage(true);});
+ return controls;
+}
+function catalogGrid(){let grid=content.querySelector(".catalog-grid");if(!grid){grid=document.createElement("div");grid.className="catalog-grid";content.append(grid);}return grid;}
+function catalogMoreButton(){let button=content.querySelector(".catalog-more");if(!button){button=document.createElement("button");button.className="catalog-more";button.textContent="Загрузить ещё";button.addEventListener("click",()=>loadCatalogPage(false));content.append(button);}return button;}
+async function loadCatalogPage(reset){
+ if(catalogState.loading)return;catalogState.loading=true;const seq=++loadSequence, grid=catalogGrid(),more=catalogMoreButton();more.disabled=true;more.textContent="Загрузка…";
+ if(reset){grid.replaceChildren();catalogState.page=1;}
+ const section=catalogState.section,genre=catalogState.genre,sort=catalogState.sort,page=catalogState.page;
+ try{
+  const base={page,sort_by:sort};
+  if(genre!=="all")base.with_genres=genre;
+  if(section==="animation")base.with_genres=genre==="all"?"16":genre+",16";
+  const result=section==="series"?await discoverSeries(base):await discoverMovies(base);
+  if(seq!==loadSequence)return;
+  const items=(result.results||[]).filter(x=>x.poster_path);
+  items.forEach(item=>grid.append(card(item,section==="series"?"tv":"movie")));
+  catalogState.page=page+1;
+  more.hidden=!(result.page<result.total_pages&&items.length>0);more.disabled=false;more.textContent="Загрузить ещё";
+  if(reset&&!items.length){const empty=document.createElement("div");empty.className="section-notice";empty.textContent="Ничего не найдено. Попробуйте изменить фильтры.";content.append(empty);}
+ }catch(error){if(seq===loadSequence){more.disabled=false;more.textContent="Повторить загрузку";more.hidden=false;}}
+ finally{catalogState.loading=false;}
+}
+async function showCatalogSection(section,label){
  headerTitle.textContent=label;
  document.querySelectorAll("[data-section]").forEach(item=>{const selected=item.dataset.section===section;item.classList.toggle("is-selected",selected);item.setAttribute("aria-current",selected?"page":"false");});
- const seq=++loadSequence; content.innerHTML='<div class="content-loading">Загрузка раздела…</div>';
- try {
-  let data=[];
-  if(section==="movies") {
-   const [popular,trending,top,upcoming]=await Promise.all([popularMovies(),trendingMovies(),topRatedMovies(),upcomingMovies()]);
-   data=[["Популярные фильмы",popular.results],["Сейчас в тренде",trending.results],["Лучшие фильмы",top.results],["Скоро",upcoming.results]];
-  } else if(section==="series") {
-   const [popular,trending,top]=await Promise.all([discoverSeries(),trendingSeries(),topRatedSeries()]);
-   data=[["Популярные сериалы",popular.results],["В тренде",trending.results],["Лучшие сериалы",top.results]];
-  } else if(section==="animation") {
-   const [movies,shows]=await Promise.all([discoverMovies({with_genres:"16"}),discoverSeries({with_genres:"16"})]);
-   data=[["Анимационные фильмы",movies.results],["Анимационные сериалы",shows.results]];
-  } else {showSimpleSection(section,label);return;}
-  if(seq!==loadSequence)return; content.replaceChildren();
-  data.forEach(([heading,items])=>{if(items?.length)content.append(row(heading,items,section==="series"||heading.includes("сериал")?"tv":"movie"));});
-  if(!content.querySelector(".content-row"))showCatalogError("В этом разделе пока нет доступных результатов.");
- } catch(error){if(seq!==loadSequence)return;showCatalogError("Не удалось загрузить каталог. Проверьте соединение и попробуйте ещё раз.");}
+ ++loadSequence;catalogState={section,label,genre:"all",sort:"popularity.desc",page:1,loading:false};
+ content.replaceChildren();const intro=document.createElement("div");intro.className="catalog-intro";const h=document.createElement("h1");h.textContent=label;const p=document.createElement("p");p.textContent="Каталог TMDB · выберите жанр или порядок сортировки.";intro.append(h,p);content.append(intro,catalogControls());catalogGrid();catalogMoreButton();await loadCatalogPage(true);
 }
 function showSimpleSection(section,label) {
  ++loadSequence; headerTitle.textContent=label;
