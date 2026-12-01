@@ -1,7 +1,8 @@
-import { trendingMovies, trendingSeries, popularMovies } from "./tmdb.js";
+import { trendingMovies, trendingSeries, popularMovies, detailsFor } from "./tmdb.js";
 const content = document.querySelector(".content-area"), headerTitle = document.querySelector(".head__title");
-let loadSequence = 0;
+let loadSequence = 0, activeDialog = null;
 const posterUrl = path => path ? `https://image.tmdb.org/t/p/w500${path}` : "";
+const backdropUrl = path => path ? `https://image.tmdb.org/t/p/w1280${path}` : "";
 const titleOf = item => item.title || item.name || "Без названия";
 const yearOf = item => (item.release_date || item.first_air_date || "").slice(0, 4);
 function card(item, kind) {
@@ -10,12 +11,13 @@ function card(item, kind) {
  if (item.poster_path) { poster.style.backgroundImage = `url("${posterUrl(item.poster_path)}")`; poster.classList.add("has-image"); } else poster.textContent = "XZ";
  const title = document.createElement("div"); title.className = "media-card__title"; title.textContent = titleOf(item);
  const year = document.createElement("div"); year.className = "media-card__year"; year.textContent = yearOf(item);
- element.append(poster,title,year); element.dataset.kind = kind; return element;
+ element.append(poster,title,year); element.dataset.kind = kind; element.dataset.id = item.id;
+ element.addEventListener("click", () => openDetails(item, kind, element)); return element;
 }
 function row(title, items, kind) {
  const section = document.createElement("section"); section.className = "content-row";
  const heading = document.createElement("h2"); heading.textContent = title;
- const track = document.createElement("div"); track.className = "content-row__track";
+ const track = document.createElement("div"); track.className = "content-row__track"; track.setAttribute("role","group"); track.setAttribute("aria-label",title);
  items.forEach(item => track.append(card(item, kind))); section.append(heading,track); return section;
 }
 function proxyError(message) {
@@ -39,9 +41,56 @@ async function loadHome() {
   if (!content.children.length) proxyError("Прокси ответил, но каталог пуст.");
  } catch(error) { if (seq !== loadSequence) return; proxyError(error.message === "proxy-not-configured" ? "Серверный прокси ещё не настроен." : "Не удалось получить данные. Проверьте сервер прокси и соединение."); }
 }
-function showSimpleSection(section,label) {
- ++loadSequence; headerTitle.textContent = label; content.innerHTML = "";
- const notice = document.createElement("div"); notice.className = "section-notice"; notice.textContent = `Раздел «${label}» пока не реализован.`; content.append(notice);
+function favorites() { try { return JSON.parse(localStorage.getItem("xz-favorites") || "[]"); } catch { return []; } }
+function isFavorite(kind,id) { return favorites().some(f => f.kind === kind && String(f.id) === String(id)); }
+function toggleFavorite(item,kind) {
+ const list=favorites(), index=list.findIndex(f=>f.kind===kind && String(f.id)===String(item.id));
+ if(index>=0) list.splice(index,1); else list.push({id:item.id,kind,title:titleOf(item),poster:item.poster_path||null});
+ localStorage.setItem("xz-favorites",JSON.stringify(list)); return index<0;
 }
-window.addEventListener("xz:section", event => { const {section,label} = event.detail; if (section === "home") loadHome(); else showSimpleSection(section,label); });
+function closeDetails() {
+ if(!activeDialog) return; const {dialog,previousFocus}=activeDialog; dialog.remove(); activeDialog=null; if(previousFocus?.isConnected) previousFocus.focus();
+}
+async function openDetails(item,kind,previousFocus) {
+ closeDetails();
+ const dialog=document.createElement("div"); dialog.className="detail-overlay"; dialog.setAttribute("role","dialog"); dialog.setAttribute("aria-modal","true"); dialog.setAttribute("aria-label",titleOf(item));
+ dialog.innerHTML='<div class="detail-panel"><button class="detail-close" aria-label="Закрыть">×</button><div class="detail-body"><div class="detail-loading">Загрузка…</div></div></div>';
+ dialog.addEventListener("click",e=>{if(e.target===dialog) closeDetails();});
+ dialog.querySelector(".detail-close").addEventListener("click",closeDetails);
+ activeDialog={dialog,previousFocus}; document.body.append(dialog); dialog.querySelector(".detail-close").focus();
+ try {
+  const info=await detailsFor(kind,item.id); if(!activeDialog || activeDialog.dialog!==dialog) return;
+  const panel=dialog.querySelector(".detail-panel"), body=dialog.querySelector(".detail-body");
+  if(info.backdrop_path) panel.style.backgroundImage=`linear-gradient(90deg,rgba(12,13,15,.98) 0%,rgba(12,13,15,.78) 55%,rgba(12,13,15,.25)),linear-gradient(0deg,rgba(12,13,15,.96),transparent 70%),url("${backdropUrl(info.backdrop_path)}")`;
+  const title=titleOf(info), fav=isFavorite(kind,info.id), genres=(info.genres||[]).map(g=>g.name).join(" · ");
+  const runtime=info.runtime? `${info.runtime} мин` : (info.episode_run_time?.[0] ? `${info.episode_run_time[0]} мин/серия` : "");
+  const meta=[yearOf(info),info.vote_average? `★ ${Number(info.vote_average).toFixed(1)}`:"",runtime].filter(Boolean).join(" · ");
+  body.innerHTML="";
+  const poster=document.createElement("div"); poster.className="detail-poster"; if(info.poster_path) poster.style.backgroundImage=`url("${posterUrl(info.poster_path)}")`;
+  const text=document.createElement("div"); text.className="detail-copy";
+  const h=document.createElement("h1"); h.textContent=title;
+  const line=document.createElement("div"); line.className="detail-meta"; line.textContent=meta;
+  const genre=document.createElement("div"); genre.className="detail-genres"; genre.textContent=genres;
+  const overview=document.createElement("p"); overview.className="detail-overview"; overview.textContent=info.overview||"Описание пока недоступно.";
+  const actions=document.createElement("div"); actions.className="detail-actions";
+  const favorite=document.createElement("button"); favorite.className="detail-favorite"; favorite.textContent=fav?"♥ В избранном":"♡ В избранное";
+  favorite.addEventListener("click",()=>{const added=toggleFavorite(info,kind); favorite.textContent=added?"♥ В избранном":"♡ В избранное"; favorite.classList.toggle("is-active",added);});
+  actions.append(favorite);
+  text.append(h,line,genre,overview,actions); body.append(poster,text);
+ } catch { if(activeDialog?.dialog===dialog) dialog.querySelector(".detail-body").innerHTML='<div class="detail-loading">Не удалось загрузить подробности. Проверьте API-прокси.</div>'; }
+}
+document.addEventListener("keydown",e=>{
+ if(activeDialog) { if(e.key==="Escape"){e.preventDefault();closeDetails();} return; }
+ const cardEl=e.target.closest?.(".media-card"); if(!cardEl) return;
+ if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
+ e.preventDefault(); const track=cardEl.closest(".content-row__track"), rowEl=cardEl.closest(".content-row"), cards=[...track.querySelectorAll(".media-card")], index=cards.indexOf(cardEl);
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){cards[Math.max(0,Math.min(cards.length-1,index+(e.key==="ArrowLeft"?-1:1)))].focus();}
+ else {const rows=[...content.querySelectorAll(".content-row")], r=rows.indexOf(rowEl), target=rows[r+(e.key==="ArrowUp"?-1:1)]; if(target){const next=[...target.querySelectorAll(".media-card")]; if(next.length) next[Math.min(index,next.length-1)].focus();}}
+ });
+document.addEventListener("focusin",e=>{if(e.target.classList?.contains("media-card")) e.target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});});
+function showSimpleSection(section,label) {
+ ++loadSequence; headerTitle.textContent=label; content.innerHTML="";
+ const notice=document.createElement("div"); notice.className="section-notice"; notice.textContent=`Раздел «${label}» пока не реализован.`; content.append(notice);
+}
+window.addEventListener("xz:section",event=>{const {section,label}=event.detail; if(section==="home")loadHome();else showSimpleSection(section,label);});
 loadHome();
