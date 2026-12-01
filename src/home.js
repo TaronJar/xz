@@ -33,7 +33,9 @@ function setupScreen(message = "Для загрузки каталога нуж�
  box.append(heading,info,link,label,input,save,status); content.append(box);
 }
 async function loadHome() {
- activeSection = "home"; const seq = ++loadSequence; content.innerHTML = '<div class="content-loading">Загрузка TMDB…</div>';
+ activeSection = "home"; headerTitle.textContent = "Главная";
+ document.querySelectorAll("[data-section]").forEach(item => { const selected = item.dataset.section === "home"; item.classList.toggle("is-selected", selected); item.setAttribute("aria-current", selected ? "page" : "false"); });
+ const seq = ++loadSequence; content.innerHTML = '<div class="content-loading">Загрузка TMDB…</div>';
  if (!getToken()) return setupScreen();
  try {
   const [movies, series, popular] = await Promise.all([trendingMovies(),trendingSeries(),popularMovies()]);
