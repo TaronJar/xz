@@ -100,3 +100,10 @@ body { background: #101112; color: #fff; }
 .catalog-intro__eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.52); }
 .catalog-intro h1 { margin: 10px 0 8px; font-size: clamp(32px,4vw,52px); font-weight: 400; letter-spacing: -.04em; }
 .catalog-intro p { margin: 0; max-width: 620px; color: rgba(255,255,255,.56); line-height: 1.5; font-weight: 300; }
+
+/* Keep poster/title/year geometry consistent regardless of title length */
+.media-card { display: flex; flex-direction: column; align-items: stretch; align-self: flex-start; }
+.media-card__poster { flex: 0 0 258px; height: 258px; }
+.media-card__title { height: 2.5em; min-height: 2.5em; max-height: 2.5em; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.media-card__year { margin-top: 5px; min-height: 1.2em; }
+@media (max-width: 700px) { .media-card__poster { flex-basis: 207px; height: 207px; } }
