@@ -1,6 +1,6 @@
-import { getToken, saveToken, trendingMovies, trendingSeries, popularMovies } from "./tmdb.js";
+import { trendingMovies, trendingSeries, popularMovies } from "./tmdb.js";
 const content = document.querySelector(".content-area"), headerTitle = document.querySelector(".head__title");
-let activeSection = "home", loadSequence = 0;
+let loadSequence = 0;
 const posterUrl = path => path ? `https://image.tmdb.org/t/p/w500${path}` : "";
 const titleOf = item => item.title || item.name || "Без названия";
 const yearOf = item => (item.release_date || item.first_air_date || "").slice(0, 4);
@@ -18,37 +18,30 @@ function row(title, items, kind) {
  const track = document.createElement("div"); track.className = "content-row__track";
  items.forEach(item => track.append(card(item, kind))); section.append(heading,track); return section;
 }
-function setupScreen(message = "Для загрузки каталога нужен TMDB API Read Access Token.") {
- content.innerHTML = ""; const box = document.createElement("section"); box.className = "setup-card";
- const heading = document.createElement("h2"); heading.textContent = "Подключение TMDB";
+function proxyError(message) {
+ content.replaceChildren();
+ const box = document.createElement("section"); box.className = "setup-card";
+ const heading = document.createElement("h2"); heading.textContent = "XZ API Proxy";
  const info = document.createElement("p"); info.textContent = message;
- const link = document.createElement("a"); link.href = "https://www.themoviedb.org/settings/api"; link.target = "_blank"; link.rel = "noreferrer"; link.textContent = "Получить токен на TMDB";
- const label = document.createElement("label"); label.textContent = "API Read Access Token";
- const input = document.createElement("input"); input.type = "password"; input.autocomplete = "off"; input.placeholder = "Вставьте токен TMDB"; input.value = getToken();
- const save = document.createElement("button"); save.className = "setup-card__save"; save.textContent = "Сохранить и подключить";
- const status = document.createElement("p"); status.className = "setup-card__status";
- save.addEventListener("click", async () => { saveToken(input.value); status.textContent = "Проверяем подключение…";
- try { await trendingMovies(); status.textContent = "Подключение успешно. Загружаем каталог."; loadHome(); }
- catch(error) { status.textContent = error.message === "invalid-token" ? "Токен не принят. Проверьте его и попробуйте снова." : "Не удалось подключиться. Проверьте токен и интернет."; } });
- box.append(heading,info,link,label,input,save,status); content.append(box);
+ const detail = document.createElement("p"); detail.textContent = "Каталог появится после настройки серверного прокси. TMDB-ключ хранится на сервере XZ, пользователю вводить его не нужно.";
+ box.append(heading,info,detail); content.append(box);
 }
 async function loadHome() {
- activeSection = "home"; headerTitle.textContent = "Главная";
+ headerTitle.textContent = "Главная";
  document.querySelectorAll("[data-section]").forEach(item => { const selected = item.dataset.section === "home"; item.classList.toggle("is-selected", selected); item.setAttribute("aria-current", selected ? "page" : "false"); });
- const seq = ++loadSequence; content.innerHTML = '<div class="content-loading">Загрузка TMDB…</div>';
- if (!getToken()) return setupScreen();
+ const seq = ++loadSequence; content.innerHTML = '<div class="content-loading">Загрузка каталога…</div>';
  try {
   const [movies, series, popular] = await Promise.all([trendingMovies(),trendingSeries(),popularMovies()]);
   if (seq !== loadSequence) return; content.innerHTML = "";
   if (movies.results?.length) content.append(row("Фильмы в тренде",movies.results,"movie"));
   if (series.results?.length) content.append(row("Сериалы в тренде",series.results,"tv"));
   if (popular.results?.length) content.append(row("Популярные фильмы",popular.results,"movie"));
- } catch(error) { if (seq !== loadSequence) return; setupScreen(error.message === "invalid-token" ? "TMDB отклонил токен. Введите корректный API Read Access Token." : "Не удалось получить каталог. Проверьте интернет-соединение и токен."); }
+  if (!content.children.length) proxyError("Прокси ответил, но каталог пуст.");
+ } catch(error) { if (seq !== loadSequence) return; proxyError(error.message === "proxy-not-configured" ? "Серверный прокси ещё не настроен." : "Не удалось получить данные. Проверьте сервер прокси и соединение."); }
 }
 function showSimpleSection(section,label) {
- activeSection = section; ++loadSequence; headerTitle.textContent = label; content.innerHTML = "";
- const notice = document.createElement("div"); notice.className = "section-notice"; notice.textContent = section === "settings" ? "Настройки подключения TMDB" : `Раздел «${label}» пока не реализован.`; content.append(notice);
- if (section === "settings") setupScreen("Здесь можно подключить или заменить токен TMDB. Токен хранится только в локальном браузере.");
+ ++loadSequence; headerTitle.textContent = label; content.innerHTML = "";
+ const notice = document.createElement("div"); notice.className = "section-notice"; notice.textContent = `Раздел «${label}» пока не реализован.`; content.append(notice);
 }
-window.addEventListener("xz:section", event => { const {section,label} = event.detail; if (section === "home") { headerTitle.textContent = label; loadHome(); } else showSimpleSection(section,label); });
+window.addEventListener("xz:section", event => { const {section,label} = event.detail; if (section === "home") loadHome(); else showSimpleSection(section,label); });
 loadHome();

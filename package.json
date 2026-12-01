@@ -1,8 +1,15 @@
 {
   "name": "xz",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
-  "devDependencies": { "vite": "^6.4.1" }
+  "scripts": {
+    "dev": "vite",
+    "api": "node server.js",
+    "dev:all": "concurrently -k \"npm:api\" \"npm:dev -- --host 127.0.0.1\"",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": { "express": "^4.21.2" },
+  "devDependencies": { "concurrently": "^9.2.1", "vite": "^6.4.1" }
 }
