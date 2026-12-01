@@ -6,6 +6,7 @@ const layers = {
 const contexts = Object.fromEntries(Object.entries(layers).map(([key, canvas]) => [key, canvas.getContext("2d")])) ;
 let active = "one";
 let currentUrl = "";
+let loadedImage = null;
 let pending = 0;
 
 function sizeCanvases() {
@@ -19,7 +20,9 @@ function sizeCanvases() {
     canvas.style.height = height + "px";
     contexts[Object.keys(layers).find(key => layers[key] === canvas)].setTransform(dpr, 0, 0, dpr, 0, 0);
   }
+  if (loadedImage) renderImage(loadedImage, active);
 }
+
 
 function cover(ctx, image, width, height) {
   const scale = Math.max(width / image.width, height / image.height);
@@ -66,6 +69,7 @@ function changeBackground(url, { immediate = false } = {}) {
   image.crossOrigin = "anonymous";
   image.onload = () => {
     if (requestId !== pending) return;
+    loadedImage = image;
     const next = active === "one" ? "two" : "one";
     renderImage(image, next);
     if (immediate) {
