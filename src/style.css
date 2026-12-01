@@ -142,7 +142,7 @@ body { background: #101112; color: #fff; }
 @media (max-width: 700px) {
  .home-hero { min-height: 450px; margin-top: -8px; background-position: 62% center; }
 }
-@media (min-width: 701px) { .menu-panel { padding-top: 76px; } }
+@media (min-width: 701px) { .menu-panel { padding-top: 16px; } }
 
 /* Header search */
 .head__search-toggle { flex:0 0 42px; width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:27px;cursor:pointer;display:grid;place-items:center;opacity:.85; }
