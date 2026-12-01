@@ -94,3 +94,9 @@ body { background: #101112; color: #fff; }
 .home-hero__button--secondary.is-active { background: rgba(255,255,255,.88); color: #111; }
 @keyframes hero-in { from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:translateY(0)} }
 @media(max-width:700px) { .home-hero { margin: -8px -20px 24px; min-height: 420px; padding: 28px 20px; border-radius: 0 0 18px 18px; background-position: center; } .home-hero__copy { width: 100%; } .home-hero h1 { font-size: clamp(34px,10vw,48px); } .home-hero__overview { font-size: 14px; -webkit-line-clamp: 4; } }
+
+/* Catalog section intro */
+.catalog-intro { padding: 28px 0 12px; }
+.catalog-intro__eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.52); }
+.catalog-intro h1 { margin: 10px 0 8px; font-size: clamp(32px,4vw,52px); font-weight: 400; letter-spacing: -.04em; }
+.catalog-intro p { margin: 0; max-width: 620px; color: rgba(255,255,255,.56); line-height: 1.5; font-weight: 300; }

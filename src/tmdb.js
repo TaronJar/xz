@@ -11,3 +11,9 @@ export function trendingMovies(){return request("/trending/movie/week?language=r
 export function trendingSeries(){return request("/trending/tv/week?language=ru-RU");}
 export function popularMovies(){return request("/movie/popular?language=ru-RU");}
 export function detailsFor(kind,id){return request(`/${kind}/${encodeURIComponent(id)}?language=ru-RU`);}
+
+export function discoverMovies(params={}){const query=new URLSearchParams({language:"ru-RU",sort_by:"popularity.desc",...params});return request("/discover/movie?"+query.toString());}
+export function discoverSeries(params={}){const query=new URLSearchParams({language:"ru-RU",sort_by:"popularity.desc",...params});return request("/discover/tv?"+query.toString());}
+export function topRatedMovies(){return request("/movie/top_rated?language=ru-RU");}
+export function upcomingMovies(){return request("/movie/upcoming?language=ru-RU");}
+export function topRatedSeries(){return request("/tv/top_rated?language=ru-RU");}

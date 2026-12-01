@@ -1,4 +1,4 @@
-import { trendingMovies, trendingSeries, popularMovies, detailsFor } from "./tmdb.js";
+import { trendingMovies, trendingSeries, popularMovies, detailsFor, discoverMovies, discoverSeries, topRatedMovies, upcomingMovies, topRatedSeries } from "./tmdb.js";
 const content = document.querySelector(".content-area"), headerTitle = document.querySelector(".head__title");
 let loadSequence = 0, activeDialog = null;
 const posterUrl = path => path ? `https://image.tmdb.org/t/p/w500${path}` : "";
@@ -51,7 +51,7 @@ async function loadHome() {
   if (movies.results?.length) { content.append(hero(movies.results[0],"movie")); content.append(row("Фильмы в тренде",movies.results,"movie")); }
   if (series.results?.length) content.append(row("Сериалы в тренде",series.results,"tv"));
   if (popular.results?.length) content.append(row("Популярные фильмы",popular.results,"movie"));
-  if (!content.children.length) showCatalogError("Прокси ответил, но каталог пуст.");
+  if (!content.children.length) showCatalogError("Каталог пуст.");
  } catch(error) { if (seq !== loadSequence) return; showCatalogError(error.message === "proxy-not-configured" ? "Серверный прокси ещё не настроен." : "Не удалось загрузить каталог. Проверьте соединение и попробуйте ещё раз."); }
 }
 function favorites() { try { return JSON.parse(localStorage.getItem("xz-favorites") || "[]"); } catch { return []; } }
@@ -101,9 +101,34 @@ document.addEventListener("keydown",e=>{
  else {const rows=[...content.querySelectorAll(".content-row")], r=rows.indexOf(rowEl), target=rows[r+(e.key==="ArrowUp"?-1:1)]; if(target){const next=[...target.querySelectorAll(".media-card")]; if(next.length) next[Math.min(index,next.length-1)].focus();}}
  });
 document.addEventListener("focusin",e=>{if(e.target.classList?.contains("media-card")) e.target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});});
-function showSimpleSection(section,label) {
- ++loadSequence; headerTitle.textContent=label; content.innerHTML="";
- const notice=document.createElement("div"); notice.className="section-notice"; notice.textContent=`Раздел «${label}» пока не реализован.`; content.append(notice);
+async function showCatalogSection(section,label) {
+ headerTitle.textContent=label;
+ document.querySelectorAll("[data-section]").forEach(item=>{const selected=item.dataset.section===section;item.classList.toggle("is-selected",selected);item.setAttribute("aria-current",selected?"page":"false");});
+ const seq=++loadSequence; content.innerHTML='<div class="content-loading">Загрузка раздела…</div>';
+ try {
+  let data=[];
+  if(section==="movies") {
+   const [popular,trending,top,upcoming]=await Promise.all([popularMovies(),trendingMovies(),topRatedMovies(),upcomingMovies()]);
+   data=[["Популярные фильмы",popular.results],["Сейчас в тренде",trending.results],["Лучшие фильмы",top.results],["Скоро",upcoming.results]];
+  } else if(section==="series") {
+   const [popular,trending,top]=await Promise.all([discoverSeries(),trendingSeries(),topRatedSeries()]);
+   data=[["Популярные сериалы",popular.results],["В тренде",trending.results],["Лучшие сериалы",top.results]];
+  } else if(section==="animation") {
+   const [movies,shows]=await Promise.all([discoverMovies({with_genres:"16"}),discoverSeries({with_genres:"16"})]);
+   data=[["Анимационные фильмы",movies.results],["Анимационные сериалы",shows.results]];
+  } else {showSimpleSection(section,label);return;}
+  if(seq!==loadSequence)return; content.replaceChildren();
+  const intro=document.createElement("div");intro.className="catalog-intro";intro.innerHTML='<div class="catalog-intro__eyebrow">XZ · Каталог</div><h1></h1><p>Подборка обновляется из TMDB. Выберите карточку для подробностей.</p>';intro.querySelector("h1").textContent=label;content.append(intro);
+  data.forEach(([heading,items])=>{if(items?.length)content.append(row(heading,items,section==="series"||heading.includes("сериал")?"tv":"movie"));});
+  if(!content.querySelector(".content-row"))showCatalogError("В этом разделе пока нет доступных результатов.");
+ } catch(error){if(seq!==loadSequence)return;showCatalogError("Не удалось загрузить каталог. Проверьте соединение и попробуйте ещё раз.");}
 }
-window.addEventListener("xz:section",event=>{const {section,label}=event.detail; if(section==="home")loadHome();else showSimpleSection(section,label);});
+function showSimpleSection(section,label) {
+ ++loadSequence; headerTitle.textContent=label;
+ document.querySelectorAll("[data-section]").forEach(item=>{const selected=item.dataset.section===section;item.classList.toggle("is-selected",selected);item.setAttribute("aria-current",selected?"page":"false");});
+ content.innerHTML="";
+ const notice=document.createElement("div"); notice.className="section-notice"; notice.textContent=section==="settings"?"Настройки появятся в следующем обновлении.":"Раздел пока не реализован."; content.append(notice);
+}
+window.addEventListener("xz:section",event=>{const {section,label}=event.detail;if(section==="home")loadHome();else if(["movies","series","animation"].includes(section))showCatalogSection(section,label);else showSimpleSection(section,label);});
+loadHome();else showSimpleSection(section,label);});
 loadHome();
