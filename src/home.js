@@ -118,7 +118,6 @@ async function showCatalogSection(section,label) {
    data=[["Анимационные фильмы",movies.results],["Анимационные сериалы",shows.results]];
   } else {showSimpleSection(section,label);return;}
   if(seq!==loadSequence)return; content.replaceChildren();
-  const intro=document.createElement("div");intro.className="catalog-intro";intro.innerHTML='<div class="catalog-intro__eyebrow">XZ · Каталог</div><h1></h1><p>Подборка обновляется из TMDB. Выберите карточку для подробностей.</p>';intro.querySelector("h1").textContent=label;content.append(intro);
   data.forEach(([heading,items])=>{if(items?.length)content.append(row(heading,items,section==="series"||heading.includes("сериал")?"tv":"movie"));});
   if(!content.querySelector(".content-row"))showCatalogError("В этом разделе пока нет доступных результатов.");
  } catch(error){if(seq!==loadSequence)return;showCatalogError("Не удалось загрузить каталог. Проверьте соединение и попробуйте ещё раз.");}
