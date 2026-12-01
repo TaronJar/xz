@@ -21,7 +21,7 @@ npm run dev
 
 The SVG is a temporary test image for the background engine. Later, the background will be driven by poster artwork from the app, like Lampa.
 
-The current screen is still intentionally minimal: a fixed top header with an XZ wordmark, menu glyph, and title. No fake media cards or nonfunctional menu buttons.
+The current screen remains intentionally empty of fake catalog cards. The top header and slide-in sidebar navigation are functional. Menu supports click selection, ArrowUp/ArrowDown, Home/End, Enter/Space through native button behavior, and Escape. Selecting a not-yet-built section shows a simple placeholder message.
 
 ## Upstream reference
 
