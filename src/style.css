@@ -21,8 +21,8 @@ body { background: #101112; color: #fff; }
 .section-empty[hidden] { display: none; }
 .menu-backdrop { position: fixed; inset: 0; z-index: 19; background: rgba(0,0,0,.32); opacity: 0; visibility: hidden; transition: opacity 220ms ease, visibility 220ms ease; }
 .menu-backdrop.is-visible { opacity: 1; visibility: visible; }
-.menu-panel { position: fixed; z-index: 20; top: 0; bottom: 0; left: 0; width: min(360px, 86vw); padding: 88px 20px 26px; background: rgba(17,18,20,.88); backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px); border-right: 1px solid rgba(255,255,255,.06); transform: translateX(-105%); transition: transform 280ms cubic-bezier(.22,1,.36,1); overflow-y: auto; }
-.menu-panel.is-open { transform: translateX(0); }
+.menu-panel { visibility: hidden; pointer-events: none; position: fixed; z-index: 20; top: 0; bottom: 0; left: 0; width: min(360px, 86vw); padding: 88px 20px 26px; background: rgba(17,18,20,.88); backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px); border-right: 1px solid rgba(255,255,255,.06); transform: translateX(-105%); transition: transform 280ms cubic-bezier(.22,1,.36,1); overflow-y: auto; }
+.menu-panel.is-open { visibility: visible; pointer-events: auto; transform: translateX(0); }
 .menu-list { display: flex; flex-direction: column; gap: 3px; }
 .menu-item { width: 100%; display: flex; align-items: center; gap: 18px; min-height: 56px; padding: 0 18px; border: 0; border-radius: 15px; color: rgba(255,255,255,.9); background: transparent; text-align: left; font: inherit; font-size: 18px; font-weight: 300; cursor: pointer; transition: background 140ms ease, color 140ms ease, transform 140ms ease; }
 .menu-item__icon { width: 26px; flex: 0 0 26px; text-align: center; font-size: 22px; opacity: .75; }
