@@ -1,4 +1,4 @@
-import { trendingMovies, trendingSeries, popularMovies, detailsFor, discoverMovies, discoverSeries, topRatedMovies, upcomingMovies, topRatedSeries, searchMulti } from "./tmdb.js";
+import { trendingMovies, trendingSeries, popularMovies, detailsFor, discoverMovies, discoverSeries, topRatedMovies, upcomingMovies, topRatedSeries, searchMulti, creditsFor, videosFor, similarFor } from "./tmdb.js";
 const content = document.querySelector(".content-area"), headerTitle = document.querySelector(".head__title");
 let loadSequence = 0, activeDialog = null;
 const posterUrl = path => path ? `https://image.tmdb.org/t/p/w500${path}` : "";
@@ -90,6 +90,39 @@ async function openDetails(item,kind,previousFocus) {
   favorite.addEventListener("click",()=>{const added=toggleFavorite(info,kind); favorite.textContent=added?"♥ В избранном":"♡ В избранное"; favorite.classList.toggle("is-active",added);});
   actions.append(favorite);
   text.append(h,line,genre,overview,actions); body.append(poster,text);
+  const extras=document.createElement("div");extras.className="detail-extras";
+  const [credits,videos,similar]=await Promise.allSettled([creditsFor(kind,item.id),videosFor(kind,item.id),similarFor(kind,item.id)]);
+  if(!activeDialog || activeDialog.dialog!==dialog)return;
+  const videoList=videos.status==="fulfilled"?(videos.value.results||[]):[];
+  const trailer=videoList.find(v=>v.site==="YouTube"&&v.type==="Trailer"&&v.official)||videoList.find(v=>v.site==="YouTube"&&v.type==="Trailer")||videoList.find(v=>v.site==="YouTube"&&v.type==="Teaser");
+  if(trailer){
+   const section=document.createElement("section");section.className="detail-extra-section detail-trailer";
+   const heading=document.createElement("h2");heading.textContent="Трейлер";
+   const link=document.createElement("a");link.className="detail-trailer-link";link.href=`https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}`;link.target="_blank";link.rel="noopener noreferrer";link.textContent="▶ Смотреть трейлер на YouTube";
+   section.append(heading,link);extras.append(section);
+  }
+  if(credits.status==="fulfilled"){
+   const cast=(credits.value.cast||[]).slice(0,12);
+   if(cast.length){const section=document.createElement("section");section.className="detail-extra-section";
+    const heading=document.createElement("h2");heading.textContent="В главных ролях";
+    const track=document.createElement("div");track.className="detail-cast-track";
+    cast.forEach(person=>{const member=document.createElement("div");member.className="detail-cast-card";
+      const photo=document.createElement("div");photo.className="detail-cast-photo";if(person.profile_path)photo.style.backgroundImage=`url("https://image.tmdb.org/t/p/w185${person.profile_path}")`;else photo.textContent="XZ";
+      const name=document.createElement("div");name.className="detail-cast-name";name.textContent=person.name||"";
+      const role=document.createElement("div");role.className="detail-cast-role";role.textContent=person.character||"";
+      member.append(photo,name,role);track.append(member);});
+    section.append(heading,track);extras.append(section);
+   }
+  }
+  if(similar.status==="fulfilled"){
+   const results=(similar.value.results||[]).filter(x=>x.poster_path).slice(0,12);
+   if(results.length){const section=document.createElement("section");section.className="detail-extra-section";
+    const heading=document.createElement("h2");heading.textContent="Похожее";
+    const track=document.createElement("div");track.className="detail-similar-track";
+    results.forEach(x=>track.append(card(x,kind)));section.append(heading,track);extras.append(section);
+   }
+  }
+  if(extras.children.length)dialog.querySelector(".detail-panel").append(extras);
  } catch { if(activeDialog?.dialog===dialog) dialog.querySelector(".detail-body").innerHTML='<div class="detail-loading">Не удалось загрузить подробности. Проверьте соединение и попробуйте ещё раз.</div>'; }
 }
 document.addEventListener("keydown",e=>{
