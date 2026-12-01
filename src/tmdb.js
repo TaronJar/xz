@@ -1,7 +1,10 @@
-const API_BASE = "/api/tmdb";
-async function request(path) {
- const response=await fetch(API_BASE+path,{headers:{accept:"application/json"}});
- if(!response.ok){if(response.status===503)throw new Error("proxy-not-configured");throw new Error(`tmdb-error-${response.status}`);}
+const TMDB_API="https://api.themoviedb.org/3";
+const TMDB_KEY="4ef0d7355d9ffb5151e987764708ce96";
+async function request(path){
+ const url=new URL(TMDB_API+path);
+ url.searchParams.set("api_key",TMDB_KEY);
+ const response=await fetch(url,{headers:{accept:"application/json"}});
+ if(!response.ok) throw new Error(`tmdb-error-${response.status}`);
  return response.json();
 }
 export function trendingMovies(){return request("/trending/movie/week?language=ru-RU");}

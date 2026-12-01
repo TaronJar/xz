@@ -1,29 +1,28 @@
 # XZ
-Minimal browser foundation for a Windows media app. Lampa is a reference, not copied into this repository.
+
+A local-first browser foundation for a Windows media app. Lampa is a reference for UX and implementation ideas, not copied wholesale.
 
 ## Run locally
+
 1. Install Node.js 20+.
 2. Run `npm install`.
-3. Set the TMDB Read Access Token server environment variable `TMDB_READ_ACCESS_TOKEN`.
-4. Start API and frontend together: `npm run dev:all`.
-5. Open the Vite URL shown in terminal.
+3. Run `npm run dev`.
+4. Open the local URL Vite prints in the terminal.
 
-PowerShell example:
-```powershell
-$env:TMDB_READ_ACCESS_TOKEN="your-server-token"
-npm run dev:all
-```
-
-The browser calls XZ's `/api/tmdb` proxy. The proxy injects the TMDB bearer token server-side; the token is not stored in browser localStorage.
-
-Production: build with `npm run build`, set `NODE_ENV=production` and the server token on the host, then run `npm run api`. Express serves the built frontend and API from one origin.
-
-## Background
-- Canvas-based multi-layer background with local demo artwork, crossfade and resize handling.
+No XZ server, proxy deployment, or user-entered API token is needed for the current catalog stage.
 
 ## Catalog
-- TMDB proxy routes for trending films, trending TV and popular movies.
-- Server-only API credential. No end-user key setup.
-- No mock catalog items.
 
-Upstream reference: https://github.com/yumata/lampa-source
+- TMDB requests are made directly from the browser using the public TMDB v3 API key used in Lampa's source.
+- Trending films, trending series, popular movies, and detail screens.
+- No mock catalog cards.
+
+The key is a public client-side API key and is visible in the application source; it is not a private server credential. If TMDB changes CORS access or key policies, we can later add our own proxy without rebuilding the UI.
+
+## Background
+
+- Canvas-based layered background with local demo artwork, crossfade, resize and DPR handling.
+
+## Reference
+
+https://github.com/yumata/lampa-source
