@@ -14,18 +14,31 @@ function card(item, kind) {
  element.append(poster,title,year); element.dataset.kind = kind; element.dataset.id = item.id;
  element.addEventListener("click", () => openDetails(item, kind, element)); return element;
 }
+function hero(item, kind) {
+ const section=document.createElement("section"); section.className="home-hero";
+ if(item.backdrop_path) section.style.backgroundImage=`linear-gradient(90deg,rgba(10,11,13,.96) 0%,rgba(10,11,13,.7) 48%,rgba(10,11,13,.1) 100%),linear-gradient(0deg,rgba(10,11,13,.98),transparent 65%),url("${backdropUrl(item.backdrop_path)}")`;
+ const copy=document.createElement("div"); copy.className="home-hero__copy";
+ const eyebrow=document.createElement("div"); eyebrow.className="home-hero__eyebrow"; eyebrow.textContent="XZ · В центре внимания";
+ const title=document.createElement("h1"); title.textContent=titleOf(item);
+ const meta=document.createElement("div"); meta.className="home-hero__meta"; meta.textContent=[yearOf(item),item.vote_average? `★ ${Number(item.vote_average).toFixed(1)}`:""].filter(Boolean).join(" · ");
+ const overview=document.createElement("p"); overview.className="home-hero__overview"; overview.textContent=item.overview||"Откройте страницу фильма, чтобы узнать подробности.";
+ const actions=document.createElement("div"); actions.className="home-hero__actions";
+ const details=document.createElement("button"); details.className="home-hero__button home-hero__button--primary"; details.textContent="Подробнее"; details.addEventListener("click",()=>openDetails(item,kind,details));
+ const favorite=document.createElement("button"); favorite.className="home-hero__button home-hero__button--secondary"; favorite.textContent=isFavorite(kind,item.id)?"♥ В избранном":"♡ В избранное"; favorite.addEventListener("click",()=>{const added=toggleFavorite(item,kind); favorite.textContent=added?"♥ В избранном":"♡ В избранное"; favorite.classList.toggle("is-active",added);});
+ actions.append(details,favorite); copy.append(eyebrow,title,meta,overview,actions); section.append(copy); return section;
+}
 function row(title, items, kind) {
  const section = document.createElement("section"); section.className = "content-row";
  const heading = document.createElement("h2"); heading.textContent = title;
  const track = document.createElement("div"); track.className = "content-row__track"; track.setAttribute("role","group"); track.setAttribute("aria-label",title);
  items.forEach(item => track.append(card(item, kind))); section.append(heading,track); return section;
 }
-function proxyError(message) {
+function showCatalogError(message) {
  content.replaceChildren();
  const box = document.createElement("section"); box.className = "setup-card";
- const heading = document.createElement("h2"); heading.textContent = "XZ API Proxy";
+ const heading = document.createElement("h2"); heading.textContent = "Каталог временно недоступен";
  const info = document.createElement("p"); info.textContent = message;
- const detail = document.createElement("p"); detail.textContent = "Каталог появится после настройки серверного прокси. TMDB-ключ хранится на сервере XZ, пользователю вводить его не нужно.";
+ const detail = document.createElement("p"); detail.textContent = "Проверьте соединение и попробуйте обновить страницу.";
  box.append(heading,info,detail); content.append(box);
 }
 async function loadHome() {
@@ -35,11 +48,11 @@ async function loadHome() {
  try {
   const [movies, series, popular] = await Promise.all([trendingMovies(),trendingSeries(),popularMovies()]);
   if (seq !== loadSequence) return; content.innerHTML = "";
-  if (movies.results?.length) content.append(row("Фильмы в тренде",movies.results,"movie"));
+  if (movies.results?.length) { content.append(hero(movies.results[0],"movie")); content.append(row("Фильмы в тренде",movies.results,"movie")); }
   if (series.results?.length) content.append(row("Сериалы в тренде",series.results,"tv"));
   if (popular.results?.length) content.append(row("Популярные фильмы",popular.results,"movie"));
-  if (!content.children.length) proxyError("Прокси ответил, но каталог пуст.");
- } catch(error) { if (seq !== loadSequence) return; proxyError(error.message === "proxy-not-configured" ? "Серверный прокси ещё не настроен." : "Не удалось получить данные. Проверьте сервер прокси и соединение."); }
+  if (!content.children.length) showCatalogError("Прокси ответил, но каталог пуст.");
+ } catch(error) { if (seq !== loadSequence) return; showCatalogError(error.message === "proxy-not-configured" ? "Серверный прокси ещё не настроен." : "Не удалось загрузить каталог. Проверьте соединение и попробуйте ещё раз."); }
 }
 function favorites() { try { return JSON.parse(localStorage.getItem("xz-favorites") || "[]"); } catch { return []; } }
 function isFavorite(kind,id) { return favorites().some(f => f.kind === kind && String(f.id) === String(id)); }
@@ -77,7 +90,7 @@ async function openDetails(item,kind,previousFocus) {
   favorite.addEventListener("click",()=>{const added=toggleFavorite(info,kind); favorite.textContent=added?"♥ В избранном":"♡ В избранное"; favorite.classList.toggle("is-active",added);});
   actions.append(favorite);
   text.append(h,line,genre,overview,actions); body.append(poster,text);
- } catch { if(activeDialog?.dialog===dialog) dialog.querySelector(".detail-body").innerHTML='<div class="detail-loading">Не удалось загрузить подробности. Проверьте API-прокси.</div>'; }
+ } catch { if(activeDialog?.dialog===dialog) dialog.querySelector(".detail-body").innerHTML='<div class="detail-loading">Не удалось загрузить подробности. Проверьте соединение и попробуйте ещё раз.</div>'; }
 }
 document.addEventListener("keydown",e=>{
  if(activeDialog) { if(e.key==="Escape"){e.preventDefault();closeDetails();} return; }
