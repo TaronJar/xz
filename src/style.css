@@ -233,3 +233,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .favorite-item__remove { border-color: var(--xz-border-default); }
 .home-hero__button--secondary { border-color: var(--xz-border-default); }
 .head__search button { border-color: var(--xz-border-default); }
+
+
+/* Search input: give it a visible filled surface and defined outline */
+.head__search input {
+  background: rgba(30,32,34,.96);
+  border: 1px solid rgba(255,255,255,.26);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+.head__search input:hover { border-color: rgba(255,255,255,.34); }
+.head__search input:focus { background: #242628; border-color: rgba(255,255,255,.58); }
