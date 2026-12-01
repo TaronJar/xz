@@ -19,3 +19,7 @@ export function upcomingMovies(){return request("/movie/upcoming?language=ru-RU"
 export function topRatedSeries(){return request("/tv/top_rated?language=ru-RU");}
 
 export function searchMulti(query){const params=new URLSearchParams({query,language:"ru-RU",include_adult:"false"});return request("/search/multi?"+params.toString());}
+
+export function creditsFor(kind,id){return request(`/${kind}/${encodeURIComponent(id)}/credits?language=ru-RU`);}
+export function videosFor(kind,id){return request(`/${kind}/${encodeURIComponent(id)}/videos?language=ru-RU`);}
+export function similarFor(kind,id){return request(`/${kind}/${encodeURIComponent(id)}/similar?language=ru-RU`);}
