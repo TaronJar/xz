@@ -11,18 +11,18 @@ npm run dev
 
 ## Background stage
 
-The current background engine includes:
 - Three canvas layers, following Lampa's layered structure
+- Local demo SVG image (no external image/network dependency)
 - Image loading with stale-request protection
-- `cover` scaling to fill the viewport
-- Canvas blur and dark gradient overlay
-- Double-buffered layer crossfade
+- Cover scaling and heavy Canvas blur
+- Dark gradient overlay, subtle procedural bokeh, and vignette
+- Two-canvas crossfade (700 ms)
 - Resize handling with device-pixel-ratio scaling
 
-The demo image is remotely hosted (Unsplash). The image itself is not bundled.
+The SVG is a temporary test image for the background engine. Later, the background will be driven by poster artwork from the app, like Lampa.
 
 ## Upstream reference
 
 https://github.com/yumata/lampa-source
 
-Lampa's background module (`src/interaction/background.js`) uses blurred poster artwork, color sampling, bokeh overlays, theme-color updates, and canvas transitions. XZ is starting with the core image/blur/overlay pipeline only.
+Lampa's `src/interaction/background.js` uses blurred poster artwork, color sampling, bokeh overlays, theme-color updates, and canvas transitions. XZ is implementing the underlying visual pipeline independently and gradually.
