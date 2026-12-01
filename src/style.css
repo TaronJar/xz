@@ -132,3 +132,13 @@ body { background: #101112; color: #fff; }
  .head { left: 0; }
  .content-area { left: 0; }
 }
+
+/* Hero sizing and crop correction after sidebar layout */
+@media (min-width: 701px) {
+ .home-hero { min-height: clamp(480px, 64vh, 680px); margin: -10px -42px 38px; padding: clamp(44px, 5vw, 72px) 42px; background-position: center center; border-radius: 0 0 22px 22px; }
+ .home-hero__copy { width: min(650px, 68%); }
+ .home-hero h1 { max-width: 100%; }
+}
+@media (max-width: 700px) {
+ .home-hero { min-height: 450px; margin-top: -8px; background-position: 62% center; }
+}
