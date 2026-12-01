@@ -141,7 +141,7 @@ async function showCatalogSection(section,label){
  headerTitle.textContent=label;
  document.querySelectorAll("[data-section]").forEach(item=>{const selected=item.dataset.section===section;item.classList.toggle("is-selected",selected);item.setAttribute("aria-current",selected?"page":"false");});
  ++loadSequence;catalogState={section,label,genre:"all",sort:"popularity.desc",page:1,loading:false};
- content.replaceChildren();const intro=document.createElement("div");intro.className="catalog-intro";const h=document.createElement("h1");h.textContent=label;const p=document.createElement("p");p.textContent="Каталог TMDB · выберите жанр или порядок сортировки.";intro.append(h,p);content.append(intro,catalogControls());catalogGrid();catalogMoreButton();await loadCatalogPage(true);
+ content.replaceChildren();const intro=document.createElement("div");intro.className="catalog-intro";const p=document.createElement("p");p.textContent="Каталог TMDB · выберите жанр или порядок сортировки.";intro.append(p);content.append(intro,catalogControls());catalogGrid();catalogMoreButton();await loadCatalogPage(true);
 }
 function showSimpleSection(section,label) {
  ++loadSequence; headerTitle.textContent=label;
