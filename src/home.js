@@ -96,7 +96,7 @@ document.addEventListener("keydown",e=>{
  if(activeDialog) { if(e.key==="Escape"){e.preventDefault();closeDetails();} return; }
  const cardEl=e.target.closest?.(".media-card"); if(!cardEl) return;
  if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
- e.preventDefault(); const track=cardEl.closest(".content-row__track"), rowEl=cardEl.closest(".content-row"), cards=[...track.querySelectorAll(".media-card")], index=cards.indexOf(cardEl);
+ e.preventDefault(); const searchGrid=cardEl.closest(".search-results-grid"); if(searchGrid){const cards=[...searchGrid.querySelectorAll(".media-card")],index=cards.indexOf(cardEl),columns=Math.max(1,getComputedStyle(searchGrid).gridTemplateColumns.split(" ").filter(Boolean).length),delta=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:e.key==="ArrowUp"?-columns:columns,targetIndex=Math.max(0,Math.min(cards.length-1,index+delta));cards[targetIndex]?.focus();return;} const track=cardEl.closest(".content-row__track"), rowEl=cardEl.closest(".content-row"), cards=[...track.querySelectorAll(".media-card")], index=cards.indexOf(cardEl);
  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){cards[Math.max(0,Math.min(cards.length-1,index+(e.key==="ArrowLeft"?-1:1)))].focus();}
  else {const rows=[...content.querySelectorAll(".content-row")], r=rows.indexOf(rowEl), target=rows[r+(e.key==="ArrowUp"?-1:1)]; if(target){const next=[...target.querySelectorAll(".media-card")]; if(next.length) next[Math.min(index,next.length-1)].focus();}}
  });
