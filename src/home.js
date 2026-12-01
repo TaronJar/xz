@@ -1,4 +1,4 @@
-import { trendingMovies, trendingSeries, popularMovies, detailsFor, discoverMovies, discoverSeries, topRatedMovies, upcomingMovies, topRatedSeries } from "./tmdb.js";
+import { trendingMovies, trendingSeries, popularMovies, detailsFor, discoverMovies, discoverSeries, topRatedMovies, upcomingMovies, topRatedSeries, searchMulti } from "./tmdb.js";
 const content = document.querySelector(".content-area"), headerTitle = document.querySelector(".head__title");
 let loadSequence = 0, activeDialog = null;
 const posterUrl = path => path ? `https://image.tmdb.org/t/p/w500${path}` : "";
@@ -130,3 +130,21 @@ function showSimpleSection(section,label) {
 }
 window.addEventListener("xz:section",event=>{const {section,label}=event.detail;if(section==="home")loadHome();else if(["movies","series","animation"].includes(section))showCatalogSection(section,label);else showSimpleSection(section,label);});
 loadHome();
+
+let searchSequence=0;
+window.addEventListener("xz:search",async event=>{
+ const query=(event.detail?.query||"").trim(); if(!query)return;
+ const seq=++searchSequence, catalogSeq=++loadSequence;
+ content.innerHTML='<div class="content-loading">Ищем…</div>';
+ try{
+  const result=await searchMulti(query); if(seq!==searchSequence||catalogSeq!==loadSequence)return;
+  content.replaceChildren();
+  const intro=document.createElement("div"); intro.className="search-results-intro";
+  const heading=document.createElement("h1"); heading.textContent="Результаты поиска";
+  const subtitle=document.createElement("p"); subtitle.textContent="По запросу: "+query;
+  intro.append(heading,subtitle); content.append(intro);
+  const items=(result.results||[]).filter(item=>item.media_type==="movie"||item.media_type==="tv").sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+  if(items.length){const track=document.createElement("div");track.className="search-results-grid";items.forEach(item=>track.append(card(item,item.media_type)));content.append(track);}
+  else {const empty=document.createElement("div");empty.className="section-notice";empty.textContent="Ничего не найдено. Попробуйте другое название.";content.append(empty);}
+ }catch{if(seq===searchSequence)showCatalogError("Поиск временно недоступен. Проверьте соединение и попробуйте ещё раз.");}
+});

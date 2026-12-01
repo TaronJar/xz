@@ -17,3 +17,5 @@ export function discoverSeries(params={}){const query=new URLSearchParams({langu
 export function topRatedMovies(){return request("/movie/top_rated?language=ru-RU");}
 export function upcomingMovies(){return request("/movie/upcoming?language=ru-RU");}
 export function topRatedSeries(){return request("/tv/top_rated?language=ru-RU");}
+
+export function searchMulti(query){const params=new URLSearchParams({query,language:"ru-RU",include_adult:"false"});return request("/search/multi?"+params.toString());}
