@@ -242,10 +242,22 @@ window.addEventListener("xz:search",async event=>{
   content.replaceChildren();
   const intro=document.createElement("div"); intro.className="search-results-intro";
   const heading=document.createElement("h1"); heading.textContent="Результаты поиска";
-  const subtitle=document.createElement("p"); subtitle.textContent="По запросу: "+query;
-  intro.append(heading,subtitle); content.append(intro);
   const items=(result.results||[]).filter(item=>item.media_type==="movie"||item.media_type==="tv").sort((a,b)=>(b.popularity||0)-(a.popularity||0));
-  if(items.length){const track=document.createElement("div");track.className="search-results-grid";items.forEach(item=>track.append(card(item,item.media_type)));content.append(track);}
-  else {const empty=document.createElement("div");empty.className="section-notice";empty.textContent="Ничего не найдено. Попробуйте другое название.";content.append(empty);}
+  const subtitle=document.createElement("p"); subtitle.textContent="По запросу: "+query+" · "+items.length+" результатов";
+  intro.append(heading,subtitle); content.append(intro);
+  if(items.length){
+   let filter="all";
+   const controls=document.createElement("div"); controls.className="search-filters"; controls.setAttribute("role","group"); controls.setAttribute("aria-label","Фильтр результатов поиска");
+   const grid=document.createElement("div"); grid.className="search-results-grid";
+   const render=()=>{grid.replaceChildren();items.filter(item=>filter==="all"||(filter==="movies"?item.media_type==="movie":item.media_type==="tv")).forEach(item=>grid.append(card(item,item.media_type)));};
+   [["all","Все"],["movies","Фильмы"],["series","Сериалы"]].forEach(([value,label])=>{
+    const button=document.createElement("button"); button.type="button"; button.className="search-filter"+(value===filter?" is-active":""); button.textContent=label; button.setAttribute("aria-pressed",String(value===filter));
+    button.addEventListener("click",()=>{filter=value;controls.querySelectorAll(".search-filter").forEach(btn=>{const active=btn===button;btn.classList.toggle("is-active",active);btn.setAttribute("aria-pressed",String(active));});render();});
+    controls.append(button);
+   });
+   content.append(controls); render(); content.append(grid);
+  } else {
+   const empty=document.createElement("div"); empty.className="search-empty"; empty.innerHTML='<div class="search-empty__icon">⌕</div><h2>Ничего не найдено</h2><p>Попробуйте изменить название или убрать часть запроса.</p>'; content.append(empty);
+  }
  }catch{if(seq===searchSequence)showCatalogError("Поиск временно недоступен. Проверьте соединение и попробуйте ещё раз.");}
 });
