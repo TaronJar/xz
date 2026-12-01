@@ -28,3 +28,13 @@ The current screen remains intentionally empty of fake catalog cards. The top he
 https://github.com/yumata/lampa-source
 
 Lampa's `src/interaction/background.js` uses blurred poster artwork, color sampling, bokeh overlays, theme-color updates, and canvas transitions. XZ is implementing the underlying visual pipeline independently and gradually.
+
+## First catalog/API stage
+
+- TMDB API v3 connection using the user's own API Read Access Token
+- Token stored in local browser storage, not in source files
+- Home displays real trending movies, trending TV series, and popular movies
+- Poster artwork loaded from TMDB image CDN
+- Setup screen handles missing/invalid tokens and network failures
+- Settings menu provides a token connection/replacement flow
+- No mock catalog items

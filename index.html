@@ -1,39 +1,11 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#101112" />
-  <title>XZ</title>
-</head>
-<body>
-  <div class="background" aria-hidden="true">
-    <canvas class="background__one"></canvas>
-    <canvas class="background__two"></canvas>
-    <canvas class="background__fade"></canvas>
-  </div>
-  <main id="app" aria-label="XZ application shell">
-    <header class="head" aria-label="Application header">
-      <div class="head__brand">XZ</div>
-      <button class="head__menu" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="menu-panel">
-        <span></span><span></span><span></span>
-      </button>
-      <div class="head__title">Главная</div>
-    </header>
-  <section class="section-empty" hidden aria-live="polite"></section>
-  </main>
-  <div class="menu-backdrop"></div>
-  <aside id="menu-panel" class="menu-panel" aria-label="Навигационное меню">
-    <nav class="menu-list">
-      <button class="menu-item is-selected" data-section="home" data-label="Главная" aria-current="page"><span class="menu-item__icon">⌂</span><span>Главная</span></button>
-      <button class="menu-item" data-section="movies" data-label="Фильмы"><span class="menu-item__icon">▣</span><span>Фильмы</span></button>
-      <button class="menu-item" data-section="series" data-label="Сериалы"><span class="menu-item__icon">▤</span><span>Сериалы</span></button>
-      <button class="menu-item" data-section="animation" data-label="Мультфильмы"><span class="menu-item__icon">◇</span><span>Мультфильмы</span></button>
-      <button class="menu-item" data-section="favorites" data-label="Избранное"><span class="menu-item__icon">☆</span><span>Избранное</span></button>
-      <div class="menu-divider"></div>
-      <button class="menu-item" data-section="settings" data-label="Настройки"><span class="menu-item__icon">⚙</span><span>Настройки</span></button>
-    </nav>
-  </aside>
-  <script type="module" src="/src/main.js"></script>
-</body>
-</html>
+<html lang="ru"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="theme-color" content="#101112" /><title>XZ</title></head>
+<body><div class="background" aria-hidden="true"><canvas class="background__one"></canvas><canvas class="background__two"></canvas><canvas class="background__fade"></canvas></div>
+<main id="app" aria-label="XZ application shell"><header class="head" aria-label="Application header"><div class="head__brand">XZ</div><button class="head__menu" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="menu-panel"><span></span><span></span><span></span></button><div class="head__title">Главная</div></header><section class="content-area" aria-live="polite" aria-label="Каталог"></section></main>
+<div class="menu-backdrop"></div><aside id="menu-panel" class="menu-panel" aria-label="Навигационное меню"><nav class="menu-list">
+<button class="menu-item is-selected" data-section="home" data-label="Главная" aria-current="page"><span class="menu-item__icon">⌂</span><span>Главная</span></button>
+<button class="menu-item" data-section="movies" data-label="Фильмы"><span class="menu-item__icon">▣</span><span>Фильмы</span></button>
+<button class="menu-item" data-section="series" data-label="Сериалы"><span class="menu-item__icon">▤</span><span>Сериалы</span></button>
+<button class="menu-item" data-section="animation" data-label="Мультфильмы"><span class="menu-item__icon">◇</span><span>Мультфильмы</span></button>
+<button class="menu-item" data-section="favorites" data-label="Избранное"><span class="menu-item__icon">☆</span><span>Избранное</span></button><div class="menu-divider"></div>
+<button class="menu-item" data-section="settings" data-label="Настройки"><span class="menu-item__icon">⚙</span><span>Настройки</span></button></nav></aside><script type="module" src="/src/main.js"></script></body></html>
