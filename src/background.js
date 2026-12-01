@@ -35,31 +35,8 @@ function drawCover(ctx, image, width, height) {
   ctx.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
 }
 
-function drawBokeh(ctx, width, height) {
-  const glows = [
-    { x: 0.13, y: 0.22, r: 0.22, color: "rgba(80,110,170,0.16)" },
-    { x: 0.82, y: 0.18, r: 0.20, color: "rgba(155,90,120,0.14)" },
-    { x: 0.72, y: 0.78, r: 0.26, color: "rgba(65,120,135,0.13)" },
-    { x: 0.20, y: 0.82, r: 0.24, color: "rgba(160,110,65,0.10)" }
-  ];
-  ctx.save();
-  ctx.globalCompositeOperation = "screen";
-  ctx.filter = "blur(32px)";
-  for (const glow of glows) {
-    const x = width * glow.x;
-    const y = height * glow.y;
-    const radius = Math.min(width, height) * glow.r;
-    const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    gradient.addColorStop(0, glow.color);
-    gradient.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-  }
-  ctx.restore();
-}
-
-function renderImage(image, canvasKey) {
-  const ctx = contexts[canvasKey];
+function renderImage(image, key) {
+  const ctx = contexts[key];
   const width = window.innerWidth;
   const height = window.innerHeight;
   ctx.clearRect(0, 0, width, height);
@@ -70,8 +47,9 @@ function renderImage(image, canvasKey) {
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, width, height);
 
+  // Heavy blur, cover scaling, dark gradient and a subtle vignette.
   ctx.save();
-  ctx.filter = "blur(28px)";
+  ctx.filter = "blur(26px)";
   drawCover(ctx, image, width, height);
   ctx.restore();
 
@@ -82,10 +60,12 @@ function renderImage(image, canvasKey) {
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, width, height);
 
-  drawBokeh(ctx, width, height);
-  const vignette = ctx.createRadialGradient(width * 0.5, height * 0.45, height * 0.1, width * 0.5, height * 0.45, height * 0.85);
+  const vignette = ctx.createRadialGradient(
+    width * 0.5, height * 0.45, height * 0.1,
+    width * 0.5, height * 0.45, height * 0.85
+  );
   vignette.addColorStop(0, "rgba(0,0,0,0)");
-  vignette.addColorStop(1, "rgba(0,0,0,0.42)");
+  vignette.addColorStop(1, "rgba(0,0,0,0.4)");
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, width, height);
 }
@@ -94,17 +74,26 @@ function changeBackground(url, { immediate = false } = {}) {
   if (!url || url === currentUrl) return;
   const requestId = ++pending;
   const image = new Image();
+
   image.onload = () => {
     if (requestId !== pending) return;
     currentUrl = url;
     loadedImage = image;
     const next = active === "one" ? "two" : "one";
     renderImage(image, next);
-    layers[next].classList.add("visible");
-    if (immediate) layers[active].classList.remove("visible");
-    else layers[active].classList.remove("visible");
-    active = next;
+
+    // Let the browser register the new canvas pixels before starting opacity transition.
+    requestAnimationFrame(() => {
+      layers[next].classList.add("visible");
+      layers[active].classList.remove("visible");
+      if (immediate) {
+          layers[next].style.transition = "none";
+          requestAnimationFrame(() => { layers[next].style.transition = ""; });
+      }
+      active = next;
+    });
   };
+
   image.onerror = () => {
     if (requestId === pending) console.warn("XZ background: image failed to load", url);
   };
