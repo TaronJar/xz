@@ -130,5 +130,4 @@ function showSimpleSection(section,label) {
  const notice=document.createElement("div"); notice.className="section-notice"; notice.textContent=section==="settings"?"Настройки появятся в следующем обновлении.":"Раздел пока не реализован."; content.append(notice);
 }
 window.addEventListener("xz:section",event=>{const {section,label}=event.detail;if(section==="home")loadHome();else if(["movies","series","animation"].includes(section))showCatalogSection(section,label);else showSimpleSection(section,label);});
-loadHome();else showSimpleSection(section,label);});
 loadHome();
