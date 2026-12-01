@@ -3,27 +3,17 @@ const backdrop = document.querySelector(".menu-backdrop");
 const trigger = document.querySelector(".head__menu");
 const title = document.querySelector(".head__title");
 const items = [...panel.querySelectorAll("[data-section]")];
-let open = false, activeIndex = 0;
-function focusItem(index) { activeIndex = (index + items.length) % items.length; items.forEach((item, i) => item.classList.toggle("is-focused", i === activeIndex)); items[activeIndex].focus(); }
-function showMenu() { if (open) return; open = true; panel.classList.add("is-open"); backdrop.classList.add("is-visible"); trigger.setAttribute("aria-expanded", "true"); focusItem(activeIndex); }
-function hideMenu({ restoreFocus = true } = {}) { if (!open) return; open = false; panel.classList.remove("is-open"); backdrop.classList.remove("is-visible"); trigger.setAttribute("aria-expanded", "false"); if (restoreFocus) trigger.focus(); }
-function toggleMenu() { open ? hideMenu() : showMenu(); }
-function selectSection(item) {
- const section = item.dataset.section, label = item.dataset.label;
- title.textContent = label;
- items.forEach(entry => { entry.classList.toggle("is-selected", entry === item); entry.setAttribute("aria-current", entry === item ? "page" : "false"); });
- window.dispatchEvent(new CustomEvent("xz:section", { detail: { section, label } }));
- hideMenu();
-}
-trigger.addEventListener("click", toggleMenu);
-backdrop.addEventListener("click", () => hideMenu());
-items.forEach((item, index) => { item.addEventListener("click", () => selectSection(item)); item.addEventListener("focus", () => { activeIndex = index; items.forEach(entry => entry.classList.toggle("is-focused", entry === item)); }); });
-panel.addEventListener("keydown", event => {
- if (event.key === "ArrowDown") { event.preventDefault(); focusItem(activeIndex + 1); }
- else if (event.key === "ArrowUp") { event.preventDefault(); focusItem(activeIndex - 1); }
- else if (event.key === "Home") { event.preventDefault(); focusItem(0); }
- else if (event.key === "End") { event.preventDefault(); focusItem(items.length - 1); }
- else if (event.key === "Escape") { event.preventDefault(); hideMenu(); }
-});
-document.addEventListener("keydown", event => { if (event.key === "Escape" && open) { event.preventDefault(); hideMenu(); } });
-export { showMenu, hideMenu };
+let mobileOpen = false, activeIndex = 0;
+const isMobile = () => window.matchMedia("(max-width: 700px)").matches;
+function focusItem(index) { activeIndex = (index + items.length) % items.length; items.forEach((item,i)=>item.classList.toggle("is-focused",i===activeIndex)); items[activeIndex].focus(); }
+function openMobileMenu(){mobileOpen=true;panel.classList.add("is-open");backdrop.classList.add("is-visible");trigger.setAttribute("aria-expanded","true");focusItem(activeIndex);}
+function closeMobileMenu({restoreFocus=true}={}){if(!mobileOpen)return;mobileOpen=false;panel.classList.remove("is-open");backdrop.classList.remove("is-visible");trigger.setAttribute("aria-expanded","false");if(restoreFocus)trigger.focus();}
+function toggleMenu(){if(isMobile()){mobileOpen?closeMobileMenu():openMobileMenu();}else{document.body.classList.toggle("sidebar-collapsed");const collapsed=document.body.classList.contains("sidebar-collapsed");trigger.setAttribute("aria-expanded",String(!collapsed));trigger.setAttribute("aria-label",collapsed?"Развернуть меню":"Свернуть меню");}}
+function selectSection(item){const section=item.dataset.section,label=item.dataset.label;title.textContent=label;items.forEach(entry=>{entry.classList.toggle("is-selected",entry===item);entry.setAttribute("aria-current",entry===item?"page":"false");});window.dispatchEvent(new CustomEvent("xz:section",{detail:{section,label}}));if(isMobile())closeMobileMenu();}
+trigger.addEventListener("click",toggleMenu);
+backdrop.addEventListener("click",()=>closeMobileMenu());
+items.forEach((item,index)=>{item.addEventListener("click",()=>selectSection(item));item.addEventListener("focus",()=>{activeIndex=index;items.forEach(entry=>entry.classList.toggle("is-focused",entry===item));});});
+panel.addEventListener("keydown",event=>{if(event.key==="ArrowDown"){event.preventDefault();focusItem(activeIndex+1);}else if(event.key==="ArrowUp"){event.preventDefault();focusItem(activeIndex-1);}else if(event.key==="Home"){event.preventDefault();focusItem(0);}else if(event.key==="End"){event.preventDefault();focusItem(items.length-1);}else if(event.key==="Escape"){event.preventDefault();closeMobileMenu();}});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&mobileOpen){event.preventDefault();closeMobileMenu();}});
+window.addEventListener("resize",()=>{if(!isMobile()&&mobileOpen)closeMobileMenu({restoreFocus:false});});
+export { openMobileMenu, closeMobileMenu };
