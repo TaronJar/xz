@@ -142,3 +142,4 @@ body { background: #101112; color: #fff; }
 @media (max-width: 700px) {
  .home-hero { min-height: 450px; margin-top: -8px; background-position: 62% center; }
 }
+@media (min-width: 701px) { .menu-panel { padding-top: 76px; } }
