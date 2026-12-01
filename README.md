@@ -21,6 +21,8 @@ npm run dev
 
 The SVG is a temporary test image for the background engine. Later, the background will be driven by poster artwork from the app, like Lampa.
 
+The current screen is still intentionally minimal: a fixed top header with an XZ wordmark, menu glyph, and title. No fake media cards or nonfunctional menu buttons.
+
 ## Upstream reference
 
 https://github.com/yumata/lampa-source
