@@ -8,7 +8,7 @@ const searchToggle=document.createElement("button");searchToggle.className="head
 const searchForm=document.createElement("form");searchForm.className="head__search";searchForm.hidden=true;
 const searchInput=document.createElement("input");searchInput.type="search";searchInput.placeholder="Фильмы, сериалы…";searchInput.setAttribute("aria-label","Поиск фильмов и сериалов");searchInput.autocomplete="off";const searchSubmit=document.createElement("button");searchSubmit.type="submit";searchSubmit.textContent="Найти";searchForm.append(searchInput,searchSubmit);trigger.after(searchToggle,searchForm);
 searchToggle.addEventListener("click",()=>{const opening=searchForm.hidden;searchForm.hidden=!opening;searchToggle.setAttribute("aria-expanded",String(opening));if(opening)searchInput.focus();else searchInput.value="";});
-searchForm.addEventListener("submit",event=>{event.preventDefault();const query=searchInput.value.trim();if(query)window.dispatchEvent(new CustomEvent("xz:search",{detail:{query}}));});\nsearchInput.addEventListener("keydown",event=>{if(event.key==="Escape"){searchForm.hidden=true;searchToggle.setAttribute("aria-expanded","false");searchInput.value="";searchToggle.focus();}});\nwindow.addEventListener("xz:search",()=>{searchForm.hidden=true;searchToggle.setAttribute("aria-expanded","false");});
+searchForm.addEventListener("submit",event=>{event.preventDefault();const query=searchInput.value.trim();if(query)window.dispatchEvent(new CustomEvent("xz:search",{detail:{query}}));});
 
 const isMobile = () => window.matchMedia("(max-width: 700px)").matches;
 function focusItem(index) { activeIndex = (index + items.length) % items.length; items.forEach((item,i)=>item.classList.toggle("is-focused",i===activeIndex)); items[activeIndex].focus(); }
