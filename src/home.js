@@ -1,5 +1,7 @@
 import { trendingMovies, trendingSeries, popularMovies, detailsFor, discoverMovies, discoverSeries, topRatedMovies, upcomingMovies, topRatedSeries, searchMulti, creditsFor, videosFor, similarFor } from "./tmdb.js";
 const content = document.querySelector(".content-area"), headerTitle = document.querySelector(".head__title");
+ // Restore the user's motion preference before the first screen is rendered.
+ try { document.body.classList.toggle("motion-reduced", localStorage.getItem("xz-reduced-motion") === "true"); } catch { /* Storage may be unavailable. */ }
 let loadSequence = 0, activeDialog = null;
 const posterUrl = path => path ? `https://image.tmdb.org/t/p/w500${path}` : "";
 const backdropUrl = path => path ? `https://image.tmdb.org/t/p/w1280${path}` : "";
@@ -132,7 +134,17 @@ async function openDetails(item,kind,previousFocus) {
  } catch { if(activeDialog?.dialog===dialog) dialog.querySelector(".detail-body").innerHTML='<div class="detail-loading">Не удалось загрузить подробности. Проверьте соединение и попробуйте ещё раз.</div>'; }
 }
 document.addEventListener("keydown",e=>{
- if(activeDialog) { if(e.key==="Escape"){e.preventDefault();closeDetails();} return; }
+ if(activeDialog) {
+  if(e.key==="Escape"){e.preventDefault();closeDetails();return;}
+  if(e.key==="Tab"){
+   const focusable=[...activeDialog.dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length);
+   if(!focusable.length){e.preventDefault();return;}
+   const first=focusable[0],last=focusable[focusable.length-1];
+   if(e.shiftKey&&(document.activeElement===first||!activeDialog.dialog.contains(document.activeElement))){e.preventDefault();last.focus();}
+   else if(!e.shiftKey&&(document.activeElement===last||!activeDialog.dialog.contains(document.activeElement))){e.preventDefault();first.focus();}
+  }
+  return;
+ }
  const cardEl=e.target.closest?.(".media-card"); if(!cardEl) return;
  if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
  e.preventDefault(); const searchGrid=cardEl.closest(".search-results-grid"); if(searchGrid){const cards=[...searchGrid.querySelectorAll(".media-card")],index=cards.indexOf(cardEl),columns=Math.max(1,getComputedStyle(searchGrid).gridTemplateColumns.split(" ").filter(Boolean).length),delta=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:e.key==="ArrowUp"?-columns:columns,targetIndex=Math.max(0,Math.min(cards.length-1,index+delta));cards[targetIndex]?.focus();return;} const track=cardEl.closest(".content-row__track"), rowEl=cardEl.closest(".content-row"), cards=[...track.querySelectorAll(".media-card")], index=cards.indexOf(cardEl);
