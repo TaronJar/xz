@@ -7,7 +7,7 @@ let mobileOpen = false, activeIndex = 0;
 const searchToggle=document.createElement("button");searchToggle.className="head__search-toggle";searchToggle.type="button";searchToggle.setAttribute("aria-label","Поиск");searchToggle.textContent="⌕";
 const searchForm=document.createElement("form");searchForm.className="head__search";searchForm.hidden=true;
 const searchInput=document.createElement("input");searchInput.type="search";searchInput.placeholder="Фильмы, сериалы…";searchInput.setAttribute("aria-label","Поиск фильмов и сериалов");searchInput.autocomplete="off";const searchSubmit=document.createElement("button");searchSubmit.type="submit";searchSubmit.textContent="Найти";searchForm.append(searchInput,searchSubmit);trigger.after(searchToggle,searchForm);
-searchToggle.addEventListener("click",()=>{const opening=searchForm.hidden;searchForm.hidden=!opening;searchToggle.setAttribute("aria-expanded",String(opening));if(opening)searchInput.focus();else searchInput.value="";});
+searchToggle.addEventListener("click",()=>{const opening=searchForm.hidden;searchForm.hidden=!opening;document.body.classList.toggle("search-open",opening);searchToggle.setAttribute("aria-expanded",String(opening));if(opening)searchInput.focus();else searchInput.value="";});
 searchForm.addEventListener("submit",event=>{event.preventDefault();const query=searchInput.value.trim();if(query)window.dispatchEvent(new CustomEvent("xz:search",{detail:{query}}));});
 
 const isMobile = () => window.matchMedia("(max-width: 700px)").matches;
